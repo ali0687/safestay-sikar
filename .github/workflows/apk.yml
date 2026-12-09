@@ -1,0 +1,46 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://wsajpedwvpsythjfrvud.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_WQKhPdbplEXt7buP_ut5iA_bgIv9YUG
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap add android
+      - name: App icon
+        run: |
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp public/icon-192.png android/app/src/main/res/mipmap-$d/ic_launcher.png
+            cp public/icon-192.png android/app/src/main/res/mipmap-$d/ic_launcher_round.png
+          done
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+      - run: npx cap sync android
+      - run: cd android && ./gradlew assembleDebug --no-daemon
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk SafeStay-Sikar.apk
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: SafeStay Sikar APK (latest)
+          body: Android test build. Download SafeStay-Sikar.apk on your phone and install it.
+          make_latest: true
+          files: SafeStay-Sikar.apk

@@ -1,0 +1,6 @@
+{
+  "appId": "in.safestay.sikar",
+  "appName": "SafeStay Sikar",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#F6F4EF" }
+}
