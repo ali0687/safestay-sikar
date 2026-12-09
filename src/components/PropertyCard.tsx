@@ -1,4 +1,4 @@
-import { BadgeCheck, Heart, MapPin, Star, Utensils, Wifi, Snowflake, Users } from 'lucide-react'
+import { BadgeCheck, Camera, Heart, MapPin, ShieldCheck, Star, Utensils, Wifi, Snowflake, Users } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { CATEGORY, GENDER, SHARING_SHORT, km, rupees } from '../lib/format'
@@ -53,6 +53,8 @@ export function PropertyCard({ p, compact }: { p: SearchRow; compact?: boolean }
           {p.sharing_types.slice(0, 3).map((s) => <span key={s} className="flex items-center gap-1 rounded-md bg-canvas px-1.5 py-0.5"><Users className="size-3" aria-hidden />{SHARING_SHORT[s]}</span>)}
           {p.food_included && <span className="flex items-center gap-1 rounded-md bg-canvas px-1.5 py-0.5"><Utensils className="size-3" aria-hidden />Food</span>}
           {p.amenity_ids.includes('wifi') && <span className="flex items-center gap-1 rounded-md bg-canvas px-1.5 py-0.5"><Wifi className="size-3" aria-hidden />Wi-Fi</span>}
+          {p.amenity_ids.includes('cctv') && <span className="flex items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 text-rose-700"><Camera className="size-3" aria-hidden />CCTV</span>}
+          {p.amenity_ids.includes('warden') && <span className="flex items-center gap-1 rounded-md bg-rose-50 px-1.5 py-0.5 text-rose-700"><ShieldCheck className="size-3" aria-hidden />Warden</span>}
           {p.amenity_ids.includes('ac') && <span className="flex items-center gap-1 rounded-md bg-canvas px-1.5 py-0.5"><Snowflake className="size-3" aria-hidden />AC</span>}
         </div>
         <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-2.5">

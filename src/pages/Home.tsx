@@ -1,4 +1,4 @@
-import { ArrowRight, BadgeCheck, BedDouble, BedSingle, Building, Building2, GraduationCap, Home as HomeIcon, IndianRupee, MapPin, School, Search as SearchIcon, ShieldAlert, User, Users } from 'lucide-react'
+import { ArrowRight, BadgeCheck, BedDouble, BedSingle, Building, Building2, Camera, Check, GraduationCap, Home as HomeIcon, IndianRupee, MapPin, School, Search as SearchIcon, ShieldAlert, ShieldCheck, User, UserCheck, Users } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BellLink } from '../components/layout'
@@ -11,15 +11,15 @@ import { searchLink } from '../lib/search'
 import type { SearchParams } from '../lib/types'
 import { Logo } from './Start'
 
-const CATEGORIES: { label: string; icon: ReactNode; p: SearchParams }[] = [
-  { label: 'Boys Hostel', icon: <Building2 />, p: { category: ['hostel'], gender: 'boys' } },
-  { label: 'Girls Hostel', icon: <Building2 />, p: { category: ['hostel'], gender: 'girls' } },
-  { label: 'PG', icon: <HomeIcon />, p: { category: ['pg'] } },
-  { label: 'Single Room', icon: <BedSingle />, p: { sharing: ['single'] } },
-  { label: 'Double Sharing', icon: <BedDouble />, p: { sharing: ['double'] } },
-  { label: 'Flats', icon: <Building />, p: { category: ['flat', 'apartment'] } },
-  { label: '1BHK', icon: <Building />, p: { category: ['flat', 'apartment'], bhk: 1 } },
-  { label: '2BHK', icon: <Building />, p: { category: ['flat', 'apartment'], bhk: 2 } },
+const CATEGORIES: { label: string; icon: ReactNode; tone: string; p: SearchParams }[] = [
+  { label: 'Girls Hostel', icon: <ShieldCheck />, tone: 'bg-rose-50 text-rose-700', p: { category: ['hostel'], gender: 'girls' } },
+  { label: 'Boys Hostel', icon: <Building2 />, tone: 'bg-navy-50 text-navy-700', p: { category: ['hostel'], gender: 'boys' } },
+  { label: 'PG', icon: <HomeIcon />, tone: 'bg-teal-50 text-teal-700', p: { category: ['pg'] } },
+  { label: 'Single Room', icon: <BedSingle />, tone: 'bg-amber-50 text-amber-800', p: { sharing: ['single'] } },
+  { label: 'Double Sharing', icon: <BedDouble />, tone: 'bg-violet-50 text-violet-700', p: { sharing: ['double'] } },
+  { label: 'Flats', icon: <Building />, tone: 'bg-sky-50 text-sky-700', p: { category: ['flat', 'apartment'] } },
+  { label: '1BHK', icon: <Building />, tone: 'bg-sky-50 text-sky-700', p: { category: ['flat', 'apartment'], bhk: 1 } },
+  { label: '2BHK', icon: <Building />, tone: 'bg-sky-50 text-sky-700', p: { category: ['flat', 'apartment'], bhk: 2 } },
 ]
 
 function Rail({ title, params, more }: { title: string; params: SearchParams; more?: SearchParams }) {
@@ -63,9 +63,12 @@ export default function Home() {
         </div>
         <p className="mt-1 flex items-center gap-1 text-sm text-navy-100"><MapPin className="size-4" />Sikar, Rajasthan</p>
         <h1 className="mt-3 text-2xl leading-tight font-bold">{profile?.full_name ? `Hi ${profile.full_name.split(' ')[0]}, f` : 'F'}ind your space in Sikar</h1>
+        <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-navy-100">
+          {['Full rent shown upfront', 'No brokerage', 'Visit before you pay'].map((x) => <li key={x} className="flex items-center gap-1"><Check className="size-3.5 text-teal-100" />{x}</li>)}
+        </ul>
       </header>
 
-      <form onSubmit={go} className="relative z-10 mx-4 -mt-11 flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-lift">
+      <form onSubmit={go} className="relative z-10 mx-4 -mt-12 flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-lift">
         <label className="relative"><span className="sr-only">Search</span>
           <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search hostels, rooms, PGs...')} className="pl-11" /></label>
@@ -80,7 +83,7 @@ export default function Home() {
         <div className="grid grid-cols-4 gap-2 px-4">
           {CATEGORIES.map((c) => (
             <Link key={c.label} to={searchLink(c.p)} className="flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center text-xs font-medium text-ink hover:bg-white">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-navy-700 shadow-card [&_svg]:size-6">{c.icon}</span>{t(c.label)}
+              <span className={cx('flex size-13 items-center justify-center rounded-2xl ring-1 ring-black/5 [&_svg]:size-6', c.tone)}>{c.icon}</span>{t(c.label)}
             </Link>
           ))}
         </div>
@@ -90,6 +93,20 @@ export default function Home() {
             ['Wi-Fi', { amenities: ['wifi'] }], [t('AC Rooms'), { amenities: ['ac'] }], [t('Near Coaching'), { coachingId: myCoaching, maxKm: 1.5, sort: 'distance' }]]
             .map(([label, p]) => <Chip key={label as string} onClick={() => nav(searchLink(p as SearchParams))}>{label as string}</Chip>)}
         </div>
+
+        <Link to={searchLink({ gender: 'girls', amenities: ['cctv', 'warden'], sort: 'recommended' })}
+          className="mx-4 flex flex-col gap-3 rounded-3xl bg-gradient-to-br from-rose-50 to-white p-4 ring-1 ring-rose-100">
+          <div className="flex items-start gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-rose-600 text-white"><ShieldCheck className="size-6" /></span>
+            <span><strong className="block text-lg leading-snug text-navy-900">{t('Safe stays for girls')}</strong>
+              <span className="text-sm text-muted">{t('Girls-only places with CCTV and a warden on site, close to main roads and coaching.')}</span></span>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs font-medium text-rose-800">
+            {[[<Camera key="c" className="size-3.5" />, 'CCTV'], [<UserCheck key="w" className="size-3.5" />, 'Warden'], [<MapPin key="m" className="size-3.5" />, 'Distance to coaching']].map(([i, l]) => (
+              <span key={l as string} className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 ring-1 ring-rose-100">{i}{l}</span>))}
+            <span className="ml-auto flex items-center gap-1 text-sm font-semibold text-rose-700">Show<ArrowRight className="size-4" /></span>
+          </div>
+        </Link>
 
         <section className="mx-4 flex flex-col gap-3 rounded-3xl bg-teal-50 p-4">
           <h2 className="flex items-center gap-2 text-lg font-bold text-navy-900"><GraduationCap className="size-5 text-teal-700" />{t('Find accommodation near your coaching')}</h2>

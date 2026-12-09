@@ -12,6 +12,8 @@ const HI: Record<string, string> = {
   'Double Sharing': 'डबल शेयरिंग', 'Flats': 'फ़्लैट', '1BHK': '1BHK', '2BHK': '2BHK',
   'Food Available': 'खाना उपलब्ध', 'AC Rooms': 'एसी रूम', 'Near Coaching': 'कोचिंग के पास',
   'Find accommodation near your coaching': 'अपनी कोचिंग के पास रहने की जगह खोजें',
+  'Safe stays for girls': 'लड़कियों के लिए सुरक्षित आवास',
+  'Girls-only places with CCTV and a warden on site, close to main roads and coaching.': 'सीसीटीवी और वार्डन वाले केवल-लड़कियों के आवास, मुख्य सड़क और कोचिंग के पास।',
   'Find a room under my budget': 'मेरे बजट में कमरा खोजें',
   'Popular hostels in Sikar': 'सीकर के लोकप्रिय हॉस्टल', 'Recommended for you': 'आपके लिए सुझाव',
   'Budget-friendly rooms': 'बजट के कमरे', 'Near coaching institutes': 'कोचिंग संस्थानों के पास',
