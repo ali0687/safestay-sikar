@@ -1,36 +1,58 @@
 # SafeStay Sikar
 
-A web app that helps students and parents find safe, verified hostels near coaching
-areas in Sikar. It installs on Android and iPhone from the browser ("Add to Home
-screen") and can be wrapped for the Play Store.
+A student housing and rental marketplace for Sikar, Rajasthan. Students and parents
+search hostels, PGs, rooms and flats near coaching areas, compare them, schedule
+visits and send booking requests. Owners list and manage properties. Admins approve
+listings, verify owners and properties, and handle reports.
 
-## What it does
-- **Search**: coaching area, girls or boys, must-haves (female warden, CCTV, mess,
-  within 10 min walk, biometric gate, verified), budget.
-- **Ranked list**: by safety score, then walking time.
-- **Hostel page**: safety checklist, location and connectivity, facilities,
-  Google Maps, Share with parent on WhatsApp, Book a visit.
-- **Parents**: compare saved hostels side by side, checklist for a visit.
-- **List hostel**: owners apply; the team visits and verifies.
-- Hindi and English.
+- **Web app (installable PWA):** https://ali0687.github.io/safestay-sikar/
+- **Android APK:** https://github.com/ali0687/safestay-sikar/releases/download/apk-latest/SafeStay-Sikar.apk
 
-## Run it
-```
+## What's in it
+
+| Area | Screens |
+| --- | --- |
+| Student | Splash, onboarding, email OTP login, profile setup, home, search (list + map, filters, sort), property detail, schedule visit, booking request, favourites + compare, my bookings/visits, notifications, saved searches with alerts, roommate finder, profile & settings, Hindi/English |
+| Owner | Become an owner, dashboard, 8-step add/edit property, my properties (pause, mark full, submit), enquiries & visit requests, booking requests (accept, reject, ask to visit, suggest room, mark unavailable, complete), ID verification upload |
+| Admin | Overview KPIs and charts, properties (approve, reject, suspend, verify, feature, duplicates, delete), owners (view docs, verify), users (block, roles), bookings, enquiries & visits, reviews, reports, locations & coaching centres, facilities, content pages & announcements, settings, activity log |
+
+Sikar-specific: search near a coaching centre with walking distance, budget filter,
+girls-only filters, safety details (CCTV, warden, gate timings, female staff), roommate finder.
+
+## Honesty rules built into the code
+
+- **Demo data is labelled.** All 37 seed listings have `is_demo = true`, a "Sample listing"
+  badge, placeholder phone numbers (90000xxxxx) and "Sample picture" images. Coaching centre
+  records are sample search points, not partners.
+- **No fake verification.** The Verified badge is set only by an admin through
+  `admin_verify_property`, which refuses demo or unapproved listings. Editing name, address,
+  location or gender sends the listing back to review and removes the badge.
+- **No fake OTP.** Login uses Supabase Auth. Phone OTP and Google buttons only appear when
+  an admin turns them on after configuring the provider.
+- **No fake payments.** `payments_enabled` is false. The app shows "pay the owner directly"
+  instructions and never a success screen without a real gateway.
+- **Phone numbers stay private.** Owner numbers live in `property_contacts`, which anonymous
+  users cannot read. Logged-in users get a number only through `reveal_contact`, which is
+  logged and rate-limited (40 a day).
+
+## Quick start
+
+See [docs/SETUP.md](docs/SETUP.md) for the full Supabase setup.
+
+```bash
+cp .env.example .env        # fill in VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # static files in dist/
+npm run dev                 # http://localhost:5173
+npm run build               # type check + production build into dist/
 ```
 
-## Connect the database
-1. In Supabase, open SQL Editor, paste `supabase/schema.sql`, Run.
-2. Copy `.env.example` to `.env` and fill the URL and anon key
-   (Project Settings > API). The anon key is safe in the app because of the
-   row level security rules in the schema.
-3. Add hostels in Table Editor > hostels, and set `published` to true after the
-   team visit. Visit requests and owner applications appear in their tables.
+## Docs
 
-## Before launch
-- Replace the approximate area coordinates in `src/places.ts` with points
-  checked on Google Maps.
-- Remove or keep the sample data in `src/sampleData.ts` (only used when no
-  database is connected).
+- [docs/SETUP.md](docs/SETUP.md): Supabase, auth, admin account, deploy, APK, testing
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): stack, folders, database schema, security model, screen map
+- [docs/API.md](docs/API.md): every RPC function and table the app uses
+
+## Tech
+
+Vite + React 19 + TypeScript + Tailwind v4, TanStack Query, React Router (hash routes for
+GitHub Pages), Leaflet + OpenStreetMap, Supabase (Postgres, Auth, Storage, RLS), Capacitor for Android.

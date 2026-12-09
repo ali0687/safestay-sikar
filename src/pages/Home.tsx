@@ -1,92 +1,150 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { useT, type Key } from '../i18n'
-import { AREAS } from '../places'
-import { FILTERS, toParams, type FilterKey } from '../filters'
-import type { Gender } from '../types'
+import { ArrowRight, BadgeCheck, BedDouble, BedSingle, Building, Building2, GraduationCap, Home as HomeIcon, IndianRupee, MapPin, School, Search as SearchIcon, ShieldAlert, User, Users } from 'lucide-react'
+import { useState, type FormEvent, type ReactNode } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { BellLink } from '../components/layout'
+import { PropertyCard, PropertyCardSkeleton } from '../components/PropertyCard'
+import { Button, Chip, Input, Section, Select, cx } from '../components/ui'
+import { useAuth } from '../lib/auth'
+import { useT } from '../lib/i18n'
+import { useCoaching, useLocations, useSearch } from '../lib/queries'
+import { searchLink } from '../lib/search'
+import type { SearchParams } from '../lib/types'
+import { Logo } from './Start'
 
-const BUDGETS = [6000, 7000, 8000, 10000]
+const CATEGORIES: { label: string; icon: ReactNode; p: SearchParams }[] = [
+  { label: 'Boys Hostel', icon: <Building2 />, p: { category: ['hostel'], gender: 'boys' } },
+  { label: 'Girls Hostel', icon: <Building2 />, p: { category: ['hostel'], gender: 'girls' } },
+  { label: 'PG', icon: <HomeIcon />, p: { category: ['pg'] } },
+  { label: 'Single Room', icon: <BedSingle />, p: { sharing: ['single'] } },
+  { label: 'Double Sharing', icon: <BedDouble />, p: { sharing: ['double'] } },
+  { label: 'Flats', icon: <Building />, p: { category: ['flat', 'apartment'] } },
+  { label: '1BHK', icon: <Building />, p: { category: ['flat', 'apartment'], bhk: 1 } },
+  { label: '2BHK', icon: <Building />, p: { category: ['flat', 'apartment'], bhk: 2 } },
+]
 
-export default function Home() {
-  const { t, lang } = useT()
-  const nav = useNavigate()
-  const [area, setArea] = useState(AREAS[0].id)
-  const [gender, setGender] = useState<Gender>('girls')
-  const [filters, setFilters] = useState<FilterKey[]>(['femaleWarden', 'cctv'])
-  const [maxPrice, setMaxPrice] = useState<number | null>(null)
-
-  const shown = FILTERS.filter((f) => gender === 'girls' || f !== 'femaleWarden')
-  const toggle = (f: FilterKey) => setFilters((x) => (x.includes(f) ? x.filter((y) => y !== f) : [...x, f]))
-
-  const go = () => {
-    const f = filters.filter((x) => shown.includes(x))
-    nav('/hostels?' + toParams({ area, gender, filters: f, maxPrice }))
-  }
-
+function Rail({ title, params, more }: { title: string; params: SearchParams; more?: SearchParams }) {
+  const { t } = useT()
+  const q = useSearch({ limit: 8, ...params })
+  if (q.isSuccess && q.data.length === 0) return null
   return (
-    <div className="stack">
-      <h1>{t('heroTitle')}</h1>
-
-      <fieldset>
-        <legend>{t('area')}</legend>
-        <div className="chips">
-          {AREAS.map((a) => (
-            <button key={a.id} className={'chip' + (area === a.id ? ' on' : '')} aria-pressed={area === a.id} onClick={() => setArea(a.id)}>
-              {lang === 'hi' ? a.nameHi : a.name}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>{t('hostelFor')}</legend>
-        <div className="seg">
-          {(['girls', 'boys'] as Gender[]).map((g) => (
-            <button key={g} className={gender === g ? 'on' : ''} aria-pressed={gender === g} onClick={() => setGender(g)}>
-              {t(g)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>{t('mustHave')}</legend>
-        <div className="chips">
-          {shown.map((f) => (
-            <button key={f} className={'chip' + (filters.includes(f) ? ' on' : '')} aria-pressed={filters.includes(f)} onClick={() => toggle(f)}>
-              {t(('f_' + f) as Key)}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>{t('maxBudget')}</legend>
-        <div className="chips">
-          <button className={'chip' + (maxPrice === null ? ' on' : '')} onClick={() => setMaxPrice(null)}>{t('any')}</button>
-          {BUDGETS.map((b) => (
-            <button key={b} className={'chip' + (maxPrice === b ? ' on' : '')} onClick={() => setMaxPrice(b)}>
-              ≤ ₹{b.toLocaleString('en-IN')}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <button className="primary" onClick={go}>{t('show')}</button>
-
-      <div className="trust">
-        <Shield />
-        <p>{t('trust')}</p>
+    <Section title={t(title)} action={<Link to={searchLink(more ?? params)} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-teal-700">See all<ArrowRight className="size-4" /></Link>}>
+      <div className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">
+        {q.isLoading && [0, 1, 2].map((i) => <PropertyCardSkeleton key={i} compact />)}
+        {q.data?.map((p) => <div key={p.id} className="snap-start"><PropertyCard p={p} compact /></div>)}
       </div>
-    </div>
+    </Section>
   )
 }
 
-export function Shield() {
+export default function Home() {
+  const { t } = useT(); const nav = useNavigate()
+  const { profile, userId } = useAuth()
+  const locs = useLocations(); const coaching = useCoaching()
+  const [q, setQ] = useState(''); const [loc, setLoc] = useState('')
+  const [budget, setBudget] = useState(profile?.budget_max ? String(profile.budget_max) : ''); const [budgetLoc, setBudgetLoc] = useState('')
+  const myCoaching = profile?.coaching_centre_id ?? coaching.data?.[0]?.id
+
+  const go = (e: FormEvent) => { e.preventDefault(); nav(searchLink({ q: q.trim() || undefined, locationId: loc ? Number(loc) : undefined })) }
+  const recommended: SearchParams = {
+    sort: 'recommended', availableNow: true,
+    ...(profile?.budget_max ? { rentMax: profile.budget_max } : {}),
+    ...(profile?.preferred_location_id ? { locationId: profile.preferred_location_id } : {}),
+    ...(profile?.accommodation_type ? { category: [profile.accommodation_type] } : {}),
+    ...(profile?.gender === 'female' ? { gender: 'girls' as const } : profile?.gender === 'male' ? { gender: 'boys' as const } : {}),
+  }
+
   return (
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F2B27E" strokeWidth="2" aria-hidden="true">
-      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" />
-      <path d="M8.5 12l2.5 2.5 4.5-5" />
-    </svg>
+    <div className="mx-auto max-w-3xl">
+      <header className="pt-safe bg-navy-900 px-4 pb-16 text-white">
+        <div className="flex min-h-14 items-center justify-between">
+          <Logo light />
+          <div className="flex items-center text-white [&_a]:hover:bg-white/10"><BellLink />
+            <Link to={userId ? '/profile' : '/login'} aria-label="Profile" className="flex size-11 items-center justify-center rounded-full"><User className="size-5" /></Link></div>
+        </div>
+        <p className="mt-1 flex items-center gap-1 text-sm text-navy-100"><MapPin className="size-4" />Sikar, Rajasthan</p>
+        <h1 className="mt-3 text-2xl leading-tight font-bold">{profile?.full_name ? `Hi ${profile.full_name.split(' ')[0]}, f` : 'F'}ind your space in Sikar</h1>
+      </header>
+
+      <form onSubmit={go} className="relative z-10 mx-4 -mt-11 flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-lift">
+        <label className="relative"><span className="sr-only">Search</span>
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-muted" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search hostels, rooms, PGs...')} className="pl-11" /></label>
+        <div className="flex gap-2">
+          <label className="flex-1"><span className="sr-only">Location</span>
+            <Select value={loc} onChange={(e) => setLoc(e.target.value)}><option value="">All of Sikar</option>{locs.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></label>
+          <Button type="submit" variant="accent" className="px-6">Search</Button>
+        </div>
+      </form>
+
+      <div className="mt-6 flex flex-col gap-8 pb-8">
+        <div className="grid grid-cols-4 gap-2 px-4">
+          {CATEGORIES.map((c) => (
+            <Link key={c.label} to={searchLink(c.p)} className="flex flex-col items-center gap-1.5 rounded-2xl p-2 text-center text-xs font-medium text-ink hover:bg-white">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-white text-navy-700 shadow-card [&_svg]:size-6">{c.icon}</span>{t(c.label)}
+            </Link>
+          ))}
+        </div>
+
+        <div className="no-scrollbar -mt-2 flex gap-2 overflow-x-auto px-4">
+          {[['Under ₹3,000', { rentMax: 3000 }], ['Under ₹5,000', { rentMax: 5000 }], ['Under ₹8,000', { rentMax: 8000 }], [t('Food Available'), { food: true }],
+            ['Wi-Fi', { amenities: ['wifi'] }], [t('AC Rooms'), { amenities: ['ac'] }], [t('Near Coaching'), { coachingId: myCoaching, maxKm: 1.5, sort: 'distance' }]]
+            .map(([label, p]) => <Chip key={label as string} onClick={() => nav(searchLink(p as SearchParams))}>{label as string}</Chip>)}
+        </div>
+
+        <section className="mx-4 flex flex-col gap-3 rounded-3xl bg-teal-50 p-4">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-navy-900"><GraduationCap className="size-5 text-teal-700" />{t('Find accommodation near your coaching')}</h2>
+          <div className="flex flex-wrap gap-2">
+            {coaching.data?.map((c) => <Chip key={c.id} onClick={() => nav(searchLink({ coachingId: c.id, maxKm: 2, sort: 'distance' }))}><School className="size-4 text-teal-700" />{c.name}</Chip>)}
+          </div>
+          <p className="text-xs text-muted">Institute names are sample search points based on public locations, not partnerships. Distances are approximate.</p>
+        </section>
+
+        <Rail title="Featured" params={{ featuredOnly: true }} />
+        <Rail title="Recommended for you" params={recommended} />
+        <Rail title="Popular hostels in Sikar" params={{ category: ['hostel'], sort: 'popular' }} />
+        <Rail title="Near coaching institutes" params={{ coachingId: myCoaching, maxKm: 1.5, sort: 'distance' }} />
+
+        <form onSubmit={(e) => { e.preventDefault(); nav(searchLink({ rentMax: Number(budget) || undefined, locationId: budgetLoc ? Number(budgetLoc) : undefined, sort: 'price_asc', availableNow: true })) }}
+          className="mx-4 flex flex-col gap-3 rounded-3xl border border-line bg-white p-4 shadow-card">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-navy-900"><IndianRupee className="size-5 text-teal-700" />{t('Find a room under my budget')}</h2>
+          <div className="grid grid-cols-2 gap-2">
+            <label><span className="sr-only">Monthly budget</span><Input required inputMode="numeric" placeholder="Budget ₹/month" value={budget} onChange={(e) => setBudget(e.target.value.replace(/\D/g, '').slice(0, 6))} /></label>
+            <label><span className="sr-only">Area</span><Select value={budgetLoc} onChange={(e) => setBudgetLoc(e.target.value)}><option value="">Any area</option>{locs.data?.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</Select></label>
+          </div>
+          <Button type="submit">Show matching rooms</Button>
+        </form>
+
+        <Rail title="Budget-friendly rooms" params={{ rentMax: 4000, sort: 'price_asc' }} />
+        <Rail title="Recently added" params={{ sort: 'recent' }} />
+        <Rail title="Girls hostels" params={{ category: ['hostel', 'pg'], gender: 'girls' }} />
+        <Rail title="Boys hostels" params={{ category: ['hostel', 'pg'], gender: 'boys' }} />
+        <Rail title="Verified properties" params={{ verifiedOnly: true }} />
+
+        <Section title={t('Explore popular locations')}>
+          <div className="grid grid-cols-2 gap-2 px-4 sm:grid-cols-3">
+            {locs.data?.map((l, i) => (
+              <Link key={l.id} to={searchLink({ locationId: l.id })} className={cx('flex min-h-16 items-end rounded-2xl p-3 text-sm font-semibold text-white', ['bg-navy-900', 'bg-teal-700', 'bg-navy-700', 'bg-teal-600', 'bg-navy-500'][i % 5])}>
+                <MapPin className="mr-1 size-4" />{l.name}
+              </Link>
+            ))}
+          </div>
+        </Section>
+
+        <div className="mx-4 grid gap-3 sm:grid-cols-2">
+          <Link to="/roommates" className="flex items-center gap-3 rounded-2xl border border-line bg-white p-4 shadow-card">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-navy-50 text-navy-700"><Users className="size-5" /></span>
+            <span><strong className="block text-sm">Roommate finder</strong><span className="text-xs text-muted">Find a study-compatible roommate</span></span>
+          </Link>
+          <Link to="/page/safety" className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-white text-amber-800"><ShieldAlert className="size-5" /></span>
+            <span><strong className="block text-sm">{t('Stay safe while renting')}</strong><span className="text-xs text-amber-900">Visit first. Never pay unverified accounts.</span></span>
+          </Link>
+          <Link to="/owner/join" className="flex items-center gap-3 rounded-2xl bg-navy-900 p-4 text-white sm:col-span-2">
+            <span className="flex size-11 items-center justify-center rounded-xl bg-white/10"><BadgeCheck className="size-5 text-teal-100" /></span>
+            <span className="flex-1"><strong className="block text-sm">Own a hostel, PG or room?</strong><span className="text-xs text-navy-100">List it free. No brokerage.</span></span><ArrowRight className="size-5" />
+          </Link>
+        </div>
+      </div>
+    </div>
   )
 }
