@@ -13,9 +13,10 @@ export default function List() {
   const search = fromParams(params)
   const [rows, setRows] = useState<Ranked[] | null>(null)
   const [err, setErr] = useState(false)
+  const [empty, setEmpty] = useState(false)
 
   useEffect(() => {
-    listHostels().then((all) => setRows(rank(all, search))).catch(() => setErr(true))
+    listHostels().then((all) => { setEmpty(all.length === 0); setRows(rank(all, search)) }).catch(() => setErr(true))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.toString()])
 
@@ -32,7 +33,7 @@ export default function List() {
         </div>
       </div>
       {err && <p className="error">{t('error')}</p>}
-      {rows && rows.length === 0 && <p className="muted">{t('none')}</p>}
+      {rows && rows.length === 0 && <p className="muted">{empty ? t('comingSoon') : t('none')}</p>}
       {rows?.map(({ hostel: h, score, walk }) => (
         <Link key={h.id} to={`/hostel/${h.id}?area=${search.area}`} className="card">
           <div className="card-top">

@@ -28,6 +28,7 @@ const STR = {
   sorted: { en: 'Sorted by safety, then walking time', hi: 'सुरक्षा, फिर पैदल दूरी के क्रम में' },
   sample: { en: 'Sample data for testing', hi: 'परीक्षण के लिए नमूना डेटा' },
   none: { en: 'No hostel matches all your must-haves. Try removing one.', hi: 'कोई हॉस्टल सभी शर्तें पूरी नहीं करता। एक शर्त हटाकर देखें।' },
+  comingSoon: { en: 'Our team is visiting and verifying hostels now. Check back soon.', hi: 'हमारी टीम अभी हॉस्टल जांच रही है। जल्द ही फिर देखें।' },
   safety: { en: 'Safety', hi: 'सुरक्षा' },
   walk: { en: 'walk to class', hi: 'पैदल कक्षा तक' },
   perMonth: { en: '/month', hi: '/माह' },
